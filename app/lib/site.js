@@ -7,12 +7,14 @@
  * (see .env.example). Defaults are the values the owner has confirmed.
  */
 
-function normalizeUrl(url) {
-  return url.replace(/\/+$/, "");
-}
+import { resolveOrigin } from "./origin.js";
 
-export const SITE_URL = normalizeUrl(
-  process.env.NEXT_PUBLIC_SITE_URL || "https://smartinovate.com"
+// Vercel exposes the stable production domain at build time (no scheme).
+// An explicit domain is still supported when the owner later configures one.
+export const SITE_URL = resolveOrigin(
+  process.env.NEXT_PUBLIC_SITE_URL,
+  process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL,
+  "http://localhost:3000",
 );
 
 export const site = {

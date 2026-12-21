@@ -8,7 +8,7 @@ const data = {
 };
 const meta = { id: "test-id", receivedAt: "2026-12-21T00:00:00.000Z" };
 const realFetch = globalThis.fetch;
-const ENV_KEYS = ["RESEND_API_KEY", "INQUIRY_EMAIL_TO", "INQUIRY_EMAIL_FROM", "WHATSAPP_TOKEN"];
+const ENV_KEYS = ["RESEND_API_KEY", "INQUIRY_EMAIL_TO", "INQUIRY_EMAIL_FROM", "MAIL_FROM", "WHATSAPP_TOKEN"];
 
 afterEach(() => {
   globalThis.fetch = realFetch;
@@ -69,4 +69,25 @@ test("network errors and timeouts are caught", async () => {
   const [, wa] = await deliverInquiry(data, meta);
   assert.equal(wa.status, "failed");
   assert.equal(wa.error, "TimeoutError");
+});
+
+
+test("email provider success without a message ID is not reported as sent", async () => {
+  process.env.RESEND_API_KEY = "re_test";
+  process.env.INQUIRY_EMAIL_TO = "team@example.com";
+  process.env.MAIL_FROM = "Website <web@example.com>";
+  globalThis.fetch = async () => new Response("{}", { status: 200 });
+  const [email] = await deliverInquiry(data, meta);
+  assert.equal(email.status, "failed");
+  assert.equal(email.error, "missing_provider_message_id");
+});
+
+test("shared Vercel sender or empty recipient list is not configured", async () => {
+  process.env.RESEND_API_KEY = "re_test";
+  process.env.INQUIRY_EMAIL_TO = "team@example.com";
+  process.env.INQUIRY_EMAIL_FROM = "Website <web@project.vercel.app>";
+  assert.equal(deliveryConfigured().email, false);
+  process.env.INQUIRY_EMAIL_FROM = "web@example.com";
+  process.env.INQUIRY_EMAIL_TO = " , , ";
+  assert.equal(deliveryConfigured().email, false);
 });

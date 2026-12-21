@@ -1,4 +1,5 @@
 import "server-only";
+import { sendResend, validSender } from "./resend.js";
 
 /**
  * Inquiry delivery channels. Secrets are read from server-side environment
@@ -20,8 +21,9 @@ function escapeHtml(s = "") {
 function emailConfig() {
   const key = process.env.RESEND_API_KEY;
   const to = process.env.INQUIRY_EMAIL_TO;
-  const from = process.env.INQUIRY_EMAIL_FROM;
-  return key && to && from ? { key, to: to.split(",").map((x) => x.trim()).filter(Boolean), from } : null;
+  const from = process.env.INQUIRY_EMAIL_FROM || process.env.MAIL_FROM;
+  const recipients = [...new Set((to || "").split(",").map((x) => x.trim()).filter(Boolean))];
+  return key?.trim() && recipients.length && validSender(from) ? { key, to: recipients, from } : null;
 }
 
 async function sendEmail(d, meta) {
@@ -42,25 +44,9 @@ async function sendEmail(d, meta) {
     <p style="font-family:Arial,sans-serif;font-size:12px;color:#5b6a82">Reference ${meta.id} · consent to processing given · ${meta.receivedAt}</p>`;
   const text = rows.map(([k, v]) => `${k}: ${v}`).join("\n") + `\n\n${d.description}\n\nReference ${meta.id}`;
 
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${cfg.key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from: cfg.from,
-        to: cfg.to,
-        reply_to: d.email,
-        subject: `New inquiry: ${d.service} — ${d.name}`.slice(0, 150),
-        html,
-        text,
-      }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    if (!res.ok) return { channel: "email", status: "failed", httpStatus: res.status };
-    return { channel: "email", status: "sent" };
-  } catch (err) {
-    return { channel: "email", status: "failed", error: err?.name || "error" };
-  }
+  return { channel: "email", ...await sendResend({
+    ...cfg, reply_to: d.email, subject: `New inquiry: ${d.service} — ${d.name}`.slice(0, 150), html, text,
+  }) };
 }
 
 /* ---------------- WhatsApp Cloud API ---------------- */

@@ -1,8 +1,9 @@
 import "server-only";
+import { sendResend, validSender } from "./resend.js";
 
 // Transactional email through Resend. Returns the provider's real outcome; never pretends to send.
 export function mailConfigured() {
-  return Boolean(process.env.RESEND_API_KEY && (process.env.MAIL_FROM || process.env.INQUIRY_EMAIL_FROM));
+  return Boolean(process.env.RESEND_API_KEY?.trim() && validSender(process.env.MAIL_FROM || process.env.INQUIRY_EMAIL_FROM));
 }
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -24,16 +25,5 @@ export function brandedEmail({ heading, paragraphs = [], action }) {
 }
 
 export async function sendMail({ to, subject, html, text }) {
-  if (!mailConfigured()) return { status: "unconfigured" };
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: process.env.MAIL_FROM || process.env.INQUIRY_EMAIL_FROM, to: [to], subject, html, text }),
-      signal: AbortSignal.timeout(10000),
-    });
-    return res.ok ? { status: "sent" } : { status: "failed", error: `HTTP ${res.status}` };
-  } catch (e) {
-    return { status: "failed", error: e.name === "TimeoutError" ? "timeout" : "network" };
-  }
+  return sendResend({ key: process.env.RESEND_API_KEY, from: process.env.MAIL_FROM || process.env.INQUIRY_EMAIL_FROM, to: [to], subject, html, text });
 }
