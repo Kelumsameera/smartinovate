@@ -1,157 +1,116 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  FaFacebook,
-  FaLinkedin,
-  FaGithub,
-  FaWhatsapp,
-} from "react-icons/fa";
+import { FaFacebookF, FaWhatsapp } from "react-icons/fa";
+import { Mail, Phone, MapPin } from "lucide-react";
+import { site, whatsappLink } from "@/app/lib/site";
+import { services, serviceHref } from "@/app/lib/services";
+import { solutions } from "@/app/lib/solutions";
+import TrackedLink from "./TrackedLink";
 
 export default function Footer() {
   return (
-    <footer className="bg-gray-900 border-t border-gray-800 py-10 text-sm text-gray-400 relative">
-      
-      <div className="max-w-6xl mx-auto px-4 flex flex-col gap-10">
-
-        <div className="flex flex-col lg:flex-row lg:justify-between gap-10">
-
-          {/* Brand */}
+    <footer className="bg-tech on-dark relative overflow-hidden" aria-labelledby="footer-heading">
+      <h2 id="footer-heading" className="sr-only">Footer</h2>
+      <div className="container-site relative py-16 lg:py-20">
+        <div className="grid gap-12 lg:grid-cols-[1.3fr_2fr]">
           <div className="max-w-sm">
-            <Image
-              src="https://woinupcbvkriufpyhwtm.supabase.co/storage/v1/object/public/images/footerBrand.png"
-              alt="SmartInnovate Sri Lanka Software Company Logo"
-              width={1280}
-              height={720}
-              className="object-contain h-20 w-auto mb-3"
-            />
-
-            <p>
-              SmartInnovate is a Sri Lanka-based software company delivering web,
-              mobile, IoT and automation solutions for modern businesses.
+            <Link href="/" className="inline-block rounded-lg" aria-label={`${site.name} home`}>
+              <Image src="/brand/logo-full-light.webp" alt={site.name} width={1676} height={470} sizes="220px" className="h-14 w-auto" />
+            </Link>
+            <p className="mt-5 text-sm leading-relaxed text-slate-300">
+              A Sri Lankan technology company designing and building software, websites, mobile apps, IoT and
+              industrial automation solutions for businesses locally and abroad.
             </p>
+            <div className="mt-6 flex gap-3">
+              <TrackedLink
+                href={site.social.facebook}
+                event="social_click"
+                params={{ method: "facebook", location: "footer" }}
+                className="inline-flex size-10 items-center justify-center rounded-full bg-white/8 text-white ring-1 ring-white/15 transition hover:bg-brand-blue"
+                aria-label="SmartInnovate on Facebook (opens in a new tab)"
+              >
+                <FaFacebookF aria-hidden="true" />
+              </TrackedLink>
+              <TrackedLink
+                href={whatsappLink()}
+                event="whatsapp_click"
+                params={{ location: "footer_social" }}
+                className="inline-flex size-10 items-center justify-center rounded-full bg-white/8 text-white ring-1 ring-white/15 transition hover:bg-whatsapp"
+                aria-label="Chat with SmartInnovate on WhatsApp (opens in a new tab)"
+              >
+                <FaWhatsapp aria-hidden="true" />
+              </TrackedLink>
+            </div>
           </div>
 
-          {/* Links */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-10">
-
-            {/* Services */}
+          <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
             <div>
-              <h4 className="font-semibold mb-4 text-white">Services</h4>
-              <ul className="space-y-2">
+              <h3 className="text-sm font-semibold tracking-wide text-white">Services</h3>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                {services.map((s) => (
+                  <li key={s.slug}>
+                    <Link href={serviceHref(s)} className="text-slate-300 transition hover:text-white">{s.title}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold tracking-wide text-white">Company</h3>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                {[
+                  ["/about", "About"],
+                  ["/projects", "Projects"],
+                  ["/solutions", "Solutions"],
+                  ["/contact", "Contact"],
+                  ["/get-started", "Request a Quote"],
+                  ["/privacy", "Privacy Policy"],
+                ].map(([href, label]) => (
+                  <li key={href}>
+                    <Link href={href} className="text-slate-300 transition hover:text-white">{label}</Link>
+                  </li>
+                ))}
+              </ul>
+              <h3 className="mt-8 text-sm font-semibold tracking-wide text-white">Solutions</h3>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                {solutions.map((s) => (
+                  <li key={s.slug}>
+                    <Link href={`/solutions/${s.slug}`} className="text-slate-300 transition hover:text-white">{s.title}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="col-span-2 sm:col-span-1">
+              <h3 className="text-sm font-semibold tracking-wide text-white">Contact</h3>
+              <ul className="mt-4 space-y-4 text-sm">
                 <li>
-                  <Link href="/services/web-development" className="hover:text-white">
-                    Web Development
-                  </Link>
+                  <TrackedLink href={site.phone.href} event="phone_click" params={{ location: "footer" }} className="flex gap-3 text-slate-300 hover:text-white">
+                    <Phone aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-cyan" /> {site.phone.display}
+                  </TrackedLink>
                 </li>
                 <li>
-                  <Link href="/services/mobile-app-development" className="hover:text-white">
-                    Mobile Apps
-                  </Link>
+                  <TrackedLink href={whatsappLink()} event="whatsapp_click" params={{ location: "footer" }} className="flex gap-3 text-slate-300 hover:text-white">
+                    <FaWhatsapp aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-emerald" /> WhatsApp {site.whatsapp.display}
+                  </TrackedLink>
                 </li>
                 <li>
-                  <Link href="/services/cloud-solutions" className="hover:text-white">
-                    Cloud Solutions
-                  </Link>
+                  <TrackedLink href={`mailto:${site.email}`} event="email_click" params={{ location: "footer" }} className="flex gap-3 break-all text-slate-300 hover:text-white">
+                    <Mail aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-cyan" /> {site.email}
+                  </TrackedLink>
                 </li>
-                <li>
-                  <Link href="/services/it-consulting" className="hover:text-white">
-                    IT Consulting
-                  </Link>
+                <li className="flex gap-3 text-slate-300">
+                  <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-cyan" />
+                  <address className="not-italic">{site.address.full}</address>
                 </li>
               </ul>
             </div>
-
-            {/* Company */}
-            <div>
-              <h4 className="font-semibold mb-4 text-white">Company</h4>
-              <ul className="space-y-2">
-                <li><Link href="/about">About Us</Link></li>
-                <li><Link href="/projects">Projects</Link></li>
-                <li><Link href="/contact">Contact</Link></li>
-              </ul>
-            </div>
-
-            {/* Contact */}
-            <div>
-              <h4 className="font-semibold mb-4 text-white">Contact</h4>
-              <ul className="space-y-2">
-                <li>
-                  <a href="mailto:info@smartinnovate.com">
-                    info@smartinnovate.com
-                  </a>
-                </li>
-                <li>
-                  <a href="tel:+94767785300">
-                    +94 76 778 5300
-                  </a>
-                </li>
-                <li>
-                  150/1 Deniya Road, Kuruppumulla,
-                  Panadura, Sri Lanka
-                </li>
-              </ul>
-            </div>
-
-            {/* Social */}
-            <div>
-              <h4 className="font-semibold mb-4 text-white">Follow Us</h4>
-              <div className="flex gap-4 text-xl">
-                <a
-                  href="https://www.facebook.com/smartinnovate"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Facebook"
-                >
-                  <FaFacebook />
-                </a>
-
-                <a
-                  href="https://www.linkedin.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="LinkedIn"
-                >
-                  <FaLinkedin />
-                </a>
-
-                <a
-                  href="https://github.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="GitHub"
-                >
-                  <FaGithub />
-                </a>
-
-                <a
-                  href="https://wa.me/94767785300"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="WhatsApp"
-                >
-                  <FaWhatsapp />
-                </a>
-              </div>
-            </div>
-
           </div>
         </div>
+
+        <div className="mt-14 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} {site.name}. All rights reserved.</p>
+          <p>{site.tagline}</p>
+        </div>
       </div>
-
-      {/* Copyright */}
-      <p className="text-center text-xs text-gray-500 mt-10">
-        © {new Date().getFullYear()} SmartInnovate. All rights reserved.
-      </p>
-
-      {/* Floating WhatsApp */}
-      <a
-        href="https://wa.me/94767785300"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="fixed bottom-6 right-6 bg-green-500 text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition"
-      >
-        <FaWhatsapp className="w-7 h-7" />
-      </a>
     </footer>
   );
 }

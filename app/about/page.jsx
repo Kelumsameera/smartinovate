@@ -1,214 +1,145 @@
 import Image from "next/image";
-import { FaLinkedin } from "react-icons/fa";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { PageHero, SectionHeader } from "@/app/components/ui/Section";
+import { IconTile } from "@/app/components/ui/Icon";
+import { CTABand, ProcessSteps } from "@/app/components/blocks";
+import Reveal from "@/app/components/Reveal";
+import TrackedLink from "@/app/components/TrackedLink";
+import { site } from "@/app/lib/site";
+import { pageMetadata, JsonLd, breadcrumbSchema } from "@/app/lib/seo";
 
-/* SEO */
-export const metadata = {
-  title: "About Us | SmartInnovate",
+export const metadata = pageMetadata({
+  title: "About Us",
   description:
-    "Learn about SmartInnovate – a technology company delivering scalable software, automation, IoT, and cloud solutions for modern businesses.",
-};
+    "SmartInnovate is a Sri Lankan technology company combining software development with industrial automation and IoT engineering to build practical business solutions.",
+  path: "/about",
+});
+
+const crumbs = [{ name: "Home", href: "/" }, { name: "About", href: "/about" }];
+
+const values = [
+  { icon: "shield", title: "Integrity", text: "Honest advice, clear estimates and transparent communication." },
+  { icon: "rocket", title: "Innovation", text: "Modern, well-supported technology chosen for long-term value." },
+  { icon: "layers", title: "Quality", text: "Reviewed code, tested releases and documented handovers." },
+  { icon: "users", title: "Client success", text: "We measure our work by how well it serves your business." },
+];
+
+/** Team listed as provided by the owner. Photos can be added to /public/team/. */
+const team = [
+  {
+    name: "Sameera Kelum",
+    role: "Founder & Lead Developer",
+    bio: "Leads full-stack software development, IoT systems and cloud architecture at SmartInnovate.",
+  },
+  {
+    name: "Chanaka Madushan",
+    role: "Automation Engineer",
+    bio: "Specialises in industrial automation, PLC programming, SCADA systems and smart manufacturing.",
+  },
+];
+
+function initials(name) {
+  return name.split(" ").map((n) => n[0]).join("").slice(0, 2);
+}
 
 export default function AboutPage() {
-  const values = [
-    {
-      title: "Integrity",
-      desc: "We operate with honesty, transparency, and accountability.",
-    },
-    {
-      title: "Innovation",
-      desc: "We continuously explore new technologies to deliver better solutions.",
-    },
-    {
-      title: "Quality",
-      desc: "We maintain high standards in every product we deliver.",
-    },
-    {
-      title: "Client Success",
-      desc: "Our success is measured by the success of our clients.",
-    },
-  ];
-
-  const stats = [
-    { label: "Projects Delivered", value: "100+" },
-    { label: "Happy Clients", value: "50+" },
-    { label: "Years of Experience", value: "6+" },
-    { label: "Team Members", value: "5+" },
-  ];
-
-  const team = [
-    {
-      name: "Sameera Kelum",
-      role: "Founder & Lead Developer",
-      image:
-        "https://woinupcbvkriufpyhwtm.supabase.co/storage/v1/object/public/images/sameera.jpg",
-      linkedin: "https://www.linkedin.com/",
-      bio: "Founder of SmartInnovate with expertise in full-stack development, IoT systems, and scalable cloud architectures.",
-    },
-    {
-      name: "Chanaka Madushan",
-      role: "Automation Engineer",
-      image:
-        "https://woinupcbvkriufpyhwtm.supabase.co/storage/v1/object/public/images/madushan.jpg",
-      linkedin: "https://www.linkedin.com/",
-      bio: "Specialist in industrial automation, PLC programming, SCADA systems, and smart manufacturing solutions.",
-    },
-  ];
-
   return (
     <>
-      {/* HERO */}
-      <section className="mt-16 pb-20 bg-linear-to-br from-blue-50 to-white">
-        <div className="max-w-6xl mx-auto px-4 text-center">
-          <h1 className="text-5xl font-bold text-gray-900 mb-6">
-            About <span className="text-blue-600">SmartInnovate</span>
-          </h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            We are a technology-driven company focused on building secure,
-            scalable, and innovative digital solutions for businesses worldwide.
-          </p>
-        </div>
-      </section>
+      <JsonLd data={breadcrumbSchema(crumbs)} />
+      <PageHero
+        breadcrumbs={crumbs}
+        eyebrow={`About ${site.name}`}
+        title="Software and engineering expertise under one roof"
+        intro="We are a Sri Lankan technology company that builds digital products and connects them to the real world — from business systems and websites to sensors, machines and control panels."
+      />
 
-      {/* OVERVIEW */}
-      <section className="py-16 bg-white">
-        <div className="max-w-6xl mx-auto px-4 grid md:grid-cols-2 gap-12 items-center">
+      <section className="section">
+        <div className="container-site grid gap-12 lg:grid-cols-2 lg:items-center">
           <div>
-            <h2 className="text-3xl font-bold mb-4">Who We Are</h2>
-            <p className="text-gray-600 leading-relaxed mb-4">
-              SmartInnovate is a professional technology company specializing in
-              software development, industrial automation, IoT systems, and
-              cloud-based solutions.
-            </p>
-            <p className="text-gray-600 leading-relaxed">
-              Our team combines engineering expertise with strategic thinking to
-              help organizations achieve digital transformation and long-term
-              success.
-            </p>
-          </div>
-
-          <div className="bg-gray-100 rounded-lg p-8">
-            <ul className="space-y-3 text-gray-700">
-              <li>✔ 6+ Years Industry Experience</li>
-              <li>✔ Agile & Transparent Process</li>
-              <li>✔ Enterprise-grade Security</li>
-              <li>✔ Long-term Client Partnerships</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* VALUES */}
-      <section className="py-16 bg-gray-50">
-        <div className="max-w-6xl mx-auto px-4">
-          <h2 className="text-4xl font-bold text-center mb-12">
-            Our Core Values
-          </h2>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {values.map((v, i) => (
-              <div
-                key={i}
-                className="bg-white p-6 rounded-lg shadow-sm hover:shadow-md transition"
-              >
-                <h3 className="text-xl font-semibold mb-2">{v.title}</h3>
-                <p className="text-gray-600 text-sm">{v.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* STATS */}
-      <section className="py-16 bg-white">
-        <div className="max-w-6xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-          {stats.map((stat, i) => (
-            <div key={i}>
-              <p className="text-4xl font-bold text-blue-600">
-                {stat.value}
+            <SectionHeader eyebrow="Who we are" title="Built by engineers who understand operations" />
+            <div className="prose-site mt-6 text-lg">
+              <p>
+                {site.name} was founded to help organisations replace manual, disconnected processes with reliable
+                digital systems. Our team brings together software development and electrical and automation
+                engineering experience.
               </p>
-              <p className="mt-2 text-gray-600">{stat.label}</p>
+              <p>
+                That combination lets us deliver projects that other agencies often split between several
+                suppliers: a customer-facing website, the internal system behind it, and the equipment-level
+                integration on the factory floor.
+              </p>
+              <p>
+                We work with startups, SMEs and larger organisations in Sri Lanka and overseas, and we stay involved
+                after launch to support and improve what we build.
+              </p>
             </div>
-          ))}
+          </div>
+          <div className="relative">
+            <div className="bg-tech on-dark rounded-3xl p-8 sm:p-10">
+              <Image src={site.logo.mark} alt="" width={396} height={512} className="mx-auto h-40 w-auto opacity-95" />
+              <dl className="mt-8 grid gap-6 sm:grid-cols-2">
+                <div>
+                  <dt className="text-sm font-semibold text-brand-cyan">Our vision</dt>
+                  <dd className="mt-2 text-sm leading-relaxed text-slate-300">To be a trusted technology partner that helps businesses grow through intelligent, dependable digital solutions.</dd>
+                </div>
+                <div>
+                  <dt className="text-sm font-semibold text-brand-cyan">Our mission</dt>
+                  <dd className="mt-2 text-sm leading-relaxed text-slate-300">To solve real business problems with secure, well-engineered software, IoT and automation — and support it for the long term.</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* TEAM */}
-      <section className="py-20 bg-gray-50">
-        <div className="max-w-6xl mx-auto px-4 text-center">
-          <h2 className="text-4xl font-bold mb-4">Leadership Team</h2>
-          <p className="text-gray-600 max-w-2xl mx-auto mb-12">
-            Meet the people driving innovation and delivering smart solutions at
-            SmartInnovate.
-          </p>
-
-          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-10 justify-center">
-            {team.map((member, i) => (
-              <div
-                key={i}
-                className="group bg-white border rounded-xl p-8 hover:shadow-xl transition-all hover:-translate-y-2"
-              >
-                <div className="relative w-32 h-32 mx-auto mb-4">
-                    <Image
-                      src={member.image}
-                      alt={member.name}
-                      width={128}
-                      height={128}
-                      unoptimized
-                      className="w-full h-full rounded-full object-cover"
-                      priority={i === 0}
-                    />
-
-
-                  {member.linkedin && (
-                    <a
-                      href={member.linkedin}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="absolute -bottom-2 -right-2 bg-blue-600 text-white p-2 rounded-full hover:bg-blue-700 transition"
-                    >
-                      <FaLinkedin className="w-4 h-4" />
-                    </a>
-                  )}
-                </div>
-
-                <h3 className="text-xl font-semibold">{member.name}</h3>
-                <p className="text-blue-600 text-sm font-medium mb-3">
-                  {member.role}
-                </p>
-
-                <p className="text-gray-600 text-sm opacity-0 group-hover:opacity-100 transition">
-                  {member.bio}
-                </p>
-
-                {member.role.includes("Founder") && (
-                  <span className="inline-block mt-4 px-4 py-1 text-xs font-semibold bg-blue-100 text-blue-600 rounded-full">
-                    Founder
-                  </span>
-                )}
-              </div>
+      <section className="section bg-surface" aria-labelledby="values">
+        <div className="container-site">
+          <SectionHeader id="values" eyebrow="Our values" title="How we work with clients" align="center" />
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {values.map((v, i) => (
+              <Reveal key={v.title} delay={i * 70} className="card p-6">
+                <IconTile name={v.icon} accent={i % 2 ? "green" : "blue"} />
+                <h3 className="mt-4 text-lg font-bold">{v.title}</h3>
+                <p className="mt-2 text-[0.95rem] text-ink-muted">{v.text}</p>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-16 bg-blue-600 text-white text-center">
-        <div className="max-w-4xl mx-auto px-4">
-          <h2 className="text-4xl font-bold mb-6">
-            Let’s Build Something Great Together
-          </h2>
-          <p className="text-lg mb-8 opacity-90">
-            Partner with SmartInnovate to transform your ideas into reliable
-            digital solutions.
-          </p>
-          <a
-            href="/contact"
-            className="inline-block bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition"
-          >
-            Contact Us
-          </a>
+      <section className="section" aria-labelledby="team">
+        <div className="container-site">
+          <SectionHeader id="team" eyebrow="Leadership" title="Meet the team" align="center" />
+          <div className="mx-auto mt-12 grid max-w-4xl gap-6 sm:grid-cols-2">
+            {team.map((m) => (
+              <article key={m.name} className="card flex gap-5 p-6 sm:p-7">
+                <span aria-hidden="true" className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-brand-blue to-brand-emerald font-display text-xl font-bold text-white">
+                  {initials(m.name)}
+                </span>
+                <div>
+                  <h3 className="text-lg font-bold">{m.name}</h3>
+                  <p className="text-sm font-semibold text-brand-blue">{m.role}</p>
+                  <p className="mt-3 text-[0.95rem] text-ink-muted">{m.bio}</p>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
+
+      <section className="section bg-tech on-dark" aria-labelledby="about-process">
+        <div className="container-site">
+          <SectionHeader id="about-process" eyebrow="Our process" title="From first conversation to long-term support" align="center" />
+          <div className="mt-14"><ProcessSteps /></div>
+          <div className="mt-12 flex flex-wrap justify-center gap-3">
+            <TrackedLink href="/get-started" event="quote_start" params={{ location: "about_process" }} className="btn btn-primary">Start a project</TrackedLink>
+            <Link href="/projects" className="btn btn-ghost-light">See our work <ArrowRight aria-hidden="true" className="size-4" /></Link>
+          </div>
+        </div>
+      </section>
+
+      <CTABand location="about_cta" title="Let’s build something useful together" />
     </>
   );
 }
