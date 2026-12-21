@@ -1,20 +1,28 @@
 # SmartInnovate website
 
-Corporate website for **SmartInnovate — Intelligent Innovation Solutions**, a Sri Lankan technology company
-providing custom software, websites, mobile apps, e-commerce, ERP/POS, IoT and industrial automation.
+Corporate website and business platform for **SmartInnovate — Intelligent Innovation Solutions**, a Sri Lankan
+technology company providing custom software, websites, mobile apps, e-commerce, ERP/POS, IoT and industrial automation.
+
+The public website is joined by a business platform: customer accounts (Google or email/password), a customer
+portal (projects, requests, quotations, invoices, support, reviews) and a role-based admin panel (CRM, projects,
+finance, support, reviews, CMS, team, users and audit logs). See [docs/](docs/README.md) for the full guides.
 
 ## Stack
 
 - Next.js 15 (App Router, mostly Server Components), React 19
 - Tailwind CSS 4 with brand design tokens in `app/globals.css`
 - `lucide-react` / `react-icons` for icons, `next/font` (Inter + Plus Jakarta Sans)
-- No database. Inquiries are delivered by email (Resend) and/or WhatsApp Cloud API.
+- PostgreSQL + Prisma 6 (`prisma/schema.prisma`), Auth.js v5 (Google + credentials), Zod, Recharts, pdf-lib
+- Inquiries are delivered by email (Resend) and/or WhatsApp Cloud API, and saved as CRM leads when a database is configured.
 
 ## Getting started
 
 ```bash
 npm ci
-cp .env.example .env.local   # then fill in values
+cp .env.example .env.local   # then fill in values (DATABASE_URL, AUTH_SECRET at minimum)
+npx prisma migrate deploy    # create the tables
+npm run db:seed              # roles and permissions
+npm run admin:bootstrap -- you@example.com   # after registering and verifying that account
 npm run dev                  # http://localhost:3000
 ```
 
@@ -25,6 +33,11 @@ npm run dev                  # http://localhost:3000
 | `npm run lint` | ESLint (flat config, `next/core-web-vitals`) |
 | `npm test` | Unit tests for validation, API handler and delivery (`node:test`) |
 | `npm run test:e2e` | HTTP end-to-end checks against a running server (`BASE_URL`, default `http://localhost:3100`) |
+| `npm run test:db` | Database integration tests (access control, constraints) against `TEST_DATABASE_URL` |
+| `npm run db:migrate` | Create/apply migrations in development (`prisma migrate dev`) |
+| `npm run db:seed` | Create roles and permissions (safe to re-run) |
+| `npm run db:seed:demo` | Development only: demo staff, customers and a project (needs `SEED_DEMO_PASSWORD`) |
+| `npm run admin:bootstrap -- <email>` | Promote the first verified account to Super Admin (refuses if one exists) |
 
 ## Project structure
 
@@ -70,6 +83,14 @@ node scripts/build-project-assets.mjs
 The script also writes `app/lib/project-assets.json`. Reference a screenshot in `app/lib/projects.js` with `shot("<slug>", "<name>")`, or `shot("<slug>", "<name>", "phone")` for a phone screen. Each published project needs a `status` (`completed`, `prototype` or `development`) and a colour `theme`.
 
 Before publishing a screenshot, check that it shows no customer data, employee names, credentials, internal IP addresses or QR codes that work. The Network Vision screenshots use a fictional demo site. The Gate Pass screenshots show development test data, with the company branding hidden and the QR code blurred. `npm test` checks that every referenced screenshot and its WebP and AVIF files exist.
+
+### Device frames
+
+Phone screenshots are shown inside a real iPhone frame from the free Mobile FIRST mockups
+(https://www.webmobilefirst.com/en/mockups/), whose licence allows commercial use without attribution but forbids
+redistributing the frame file itself. The frame is therefore not in this repository: only the finished composites in
+`public/projects/*/*-framed-*` are. To rebuild them after changing a phone screenshot, download the free
+"Apple iPhone 15 Pro" mockup and run `node scripts/build-device-frames.mjs <path-to-frame.png>`.
 
 ## Motion and 3D
 
@@ -125,3 +146,4 @@ inside GTM using your own verified IDs, then check them in GTM Preview mode.
 5. Submit `https://<domain>/sitemap.xml` in Google Search Console.
 6. Review `app/lib/projects.js` drafts and add screenshots for any newly approved projects.
 7. Run `npm ci && npm run lint && npm test && npm run build`, then `npm run test:e2e` against the preview deployment.
+8. For the business platform, follow [docs/deployment-checklist.md](docs/deployment-checklist.md).

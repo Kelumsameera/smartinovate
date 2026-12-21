@@ -12,6 +12,7 @@
  * Do not add metrics or client outcomes unless the client has confirmed them.
  */
 import assets from "./project-assets.json";
+import framed from "./device-frames.json";
 
 /** Delivery status labels shown on cards. Use the status that is true today. */
 export const projectStatus = {
@@ -36,6 +37,10 @@ export function shot(slug, name, device = "browser") {
     width: meta.width,
     height: meta.height,
     device,
+    // Real device frame composite (scripts/build-device-frames.mjs), when one was built.
+    framed: device === "phone" && framed[slug]?.[name]
+      ? { webp: `/projects/${slug}/${name}-framed-${framed[slug][name].width}.webp`, avif: `/projects/${slug}/${name}-framed-${framed[slug][name].width}.avif`, ...framed[slug][name] }
+      : null,
   };
 }
 

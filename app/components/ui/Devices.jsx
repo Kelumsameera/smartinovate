@@ -59,6 +59,19 @@ export function Monitor({ shot, alt, sizes, priority, className = "", glass }) {
 
 /** Phone with rounded titanium frame and dynamic-island cut-out. */
 export function Phone({ shot, alt, sizes = "240px", priority, className = "" }) {
+  if (shot.framed) {
+    // Screenshot already composited into a real iPhone frame.
+    const f = shot.framed;
+    return (
+      <figure className={`m-0 drop-shadow-2xl ${className}`}>
+        <picture>
+          <source type="image/avif" srcSet={f.avif} />
+          {/* eslint-disable-next-line @next/next/no-img-element -- pre-built AVIF/WebP composite */}
+          <img src={f.webp} alt={alt} width={f.width} height={f.height} sizes={sizes} loading={priority ? "eager" : "lazy"} decoding="async" className="block h-auto w-full" />
+        </picture>
+      </figure>
+    );
+  }
   return (
     <figure className={`device-phone ${className}`}>
       <div className="device-glass" style={{ aspectRatio: "390/844" }}>

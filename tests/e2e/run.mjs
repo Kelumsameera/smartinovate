@@ -124,5 +124,55 @@ for (const legacy of ["/api/contact", "/api/whatsapp"]) {
   lr.status === 422 ? pass(`${legacy} uses validated pipeline`) : fail(`${legacy} → ${lr.status}`);
 }
 
+/* ---------- accounts, portal and admin ---------- */
+console.log("\nAccounts and access control");
+for (const p of ["/login", "/register", "/forgot-password", "/reset-password", "/verify-email"]) {
+  const r = await get(p);
+  const html = await r.text();
+  if (r.status !== 200) fail(`${p} → ${r.status}`);
+  else if (!/<meta name="robots" content="[^"]*noindex/.test(html)) fail(`${p} is indexable`);
+  else pass(`${p} renders, noindex`);
+}
+for (const p of ["/admin", "/admin/users", "/admin/roles", "/admin/audit", "/portal", "/portal/invoices"]) {
+  const r = await get(p);
+  const loc = r.headers.get("location") || "";
+  r.status >= 300 && r.status < 400 && loc.includes("/login") ? pass(`${p} redirects anonymous users to sign in`) : fail(`${p} → ${r.status} ${loc}`);
+}
+for (const p of ["/api/files/x", "/api/pdf/invoice/x"]) {
+  const r = await get(p);
+  [401, 403, 404].includes(r.status) ? pass(`${p} refuses anonymous access (${r.status})`) : fail(`${p} → ${r.status}`);
+}
+{
+  const r = await get("/api/cron/notifications");
+  r.status === 401 ? pass(`notification cron requires its secret (${r.status})`) : fail(`cron → ${r.status}`);
+  const lo = await get("/auth/logout", { method: "POST", headers: { origin: "https://evil.example" } });
+  lo.status === 403 ? pass("logout rejects cross-origin POST") : fail(`cross-origin logout → ${lo.status}`);
+}
+["/admin", "/portal", "/login"].every((p) => robots.includes(`Disallow: ${p}`)) ? pass("robots.txt disallows private areas") : fail("robots.txt does not disallow private areas");
+{
+  const r = await get("/reviews");
+  const html = await r.text();
+  r.status === 200 && !/fake|lorem/i.test(html) ? pass("/reviews renders") : fail(`/reviews → ${r.status}`);
+  const g = await (await get("/api/reviews/google")).json();
+  ["ok", "unconfigured", "error"].includes(g.status) && !JSON.stringify(g).includes("AIza") ? pass(`Google reviews endpoint: ${g.status}, no key exposed`) : fail("Google reviews endpoint");
+}
+
+/* ---------- AI assistant ---------- */
+console.log("\nAI assistant");
+{
+  const post = (body, headers = {}) => get("/api/assistant", { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
+  const r = await post({ message: "Where is your office?" });
+  const b = await r.json().catch(() => ({}));
+  r.status === 200 && b.ok && b.answer ? pass(`answers (${b.source})`) : fail(`/api/assistant → ${r.status}`);
+  const raw = JSON.stringify(b);
+  !/AIza|gsk_|GEMINI_API_KEY|GROQ_API_KEY/.test(raw) ? pass("no provider keys in the response") : fail("provider key leaked");
+  const p = await (await post({ message: "my password is hunter22" })).json();
+  p.source === "privacy" ? pass("confidential question handled locally") : fail(`privacy → ${p.source}`);
+  const x = await post({ message: "hi" }, { origin: "https://evil.example" });
+  x.status === 403 ? pass("cross-origin requests refused") : fail(`cross-origin → ${x.status}`);
+  const e = await post({ message: "" });
+  e.status === 422 ? pass("empty message rejected") : fail(`empty → ${e.status}`);
+}
+
 console.log(failures ? `\n${failures} check(s) failed` : "\nAll checks passed");
 process.exit(failures ? 1 : 0);

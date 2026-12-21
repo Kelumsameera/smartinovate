@@ -4,6 +4,8 @@
    SmartInnovate design tokens
    Brand palette taken from the official logo artwork.
    ===================================================================== */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   /* Brand colours */
   --color-navy-950: #0d1117;
@@ -237,7 +239,13 @@
   .field[aria-invalid="true"]:focus { box-shadow: 0 0 0 4px rgb(198 40 40 / 0.15); }
   .field-error { margin-top: 0.35rem; font-size: 0.85rem; color: #b71c1c; }
 
-  .prose-site p { color: var(--color-ink-soft); margin-bottom: 1rem; }
+  .prose-site p, .prose-site li { color: var(--color-ink-soft); margin-bottom: 1rem; line-height: 1.7; }
+  .prose-site h2 { font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; color: var(--color-ink); margin: 2rem 0 0.75rem; }
+  .prose-site h3, .prose-site h4 { font-weight: 700; color: var(--color-ink); margin: 1.5rem 0 0.5rem; }
+  .prose-site ul { list-style: disc; padding-left: 1.25rem; margin-bottom: 1rem; }
+  .prose-site ol { list-style: decimal; padding-left: 1.25rem; margin-bottom: 1rem; }
+  .prose-site a { color: var(--color-brand-blue); text-decoration: underline; text-underline-offset: 2px; }
+  .prose-site code { background: rgb(0 0 0 / 0.05); padding: 0.1rem 0.35rem; border-radius: 0.4rem; font-size: 0.9em; }
 
   /* Reveal on scroll — progressive enhancement (see components/Reveal) */
   @media (scripting: enabled) {
@@ -366,3 +374,22 @@
 .header-ribbon { filter: drop-shadow(0 6px 8px rgb(17 24 39 / 0.16)); }
 
 @media (prefers-reduced-motion: reduce) { .btn:hover, .btn:active { transform: none; } }
+
+/* ---------- Auth screens ---------- */
+.auth-stage { perspective: 1600px; }
+.auth-tilt { transform: rotateY(-14deg) rotateX(6deg); transform-style: preserve-3d; filter: drop-shadow(0 40px 60px rgb(0 0 0 / 0.5)); }
+@media (prefers-reduced-motion: no-preference) {
+  .auth-tilt { animation: auth-float 9s ease-in-out infinite; }
+  @keyframes auth-float { 50% { transform: rotateY(-10deg) rotateX(4deg) translateY(-10px); } }
+}
+
+/* ---------- App (portal and admin) ---------- */
+.app-input {
+  height: 2.75rem; width: 100%; border-radius: 0.9rem; padding: 0 0.9rem; font-size: 0.9rem;
+  background: rgb(255 255 255 / 0.9); border: 1px solid rgb(0 0 0 / 0.1); color: var(--color-ink);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+textarea.app-input { height: auto; }
+.app-input:focus { outline: none; border-color: var(--color-brand-blue); box-shadow: 0 0 0 4px rgb(8 120 209 / 0.15); }
+.dark .app-input { background: rgb(255 255 255 / 0.05); border-color: rgb(255 255 255 / 0.12); color: #f1f5f9; }
+.dark .btn-secondary { background: rgb(255 255 255 / 0.06); color: #e2e8f0; border-color: rgb(255 255 255 / 0.14); }

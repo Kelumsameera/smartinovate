@@ -1,6 +1,7 @@
 import { PageHero } from "@/app/components/ui/Section";
 import { site } from "@/app/lib/site";
 import { pageMetadata } from "@/app/lib/seo";
+import { publishedPage } from "@/app/lib/server/content";
 
 export const metadata = pageMetadata({
   title: "Privacy Policy",
@@ -8,7 +9,19 @@ export const metadata = pageMetadata({
   path: "/privacy",
 });
 
-export default function PrivacyPage() {
+export const revalidate = 300;
+
+// A published CMS page with slug "privacy" replaces the built-in text below.
+export default async function PrivacyPage() {
+  const cms = await publishedPage("privacy");
+  if (cms) {
+    return (
+      <>
+        <PageHero breadcrumbs={[{ name: "Home", href: "/" }, { name: "Privacy Policy", href: "/privacy" }]} eyebrow="Legal" title={cms.title} />
+        <section className="section"><div className="container-site prose-site max-w-3xl" dangerouslySetInnerHTML={{ __html: cms.html }} /></section>
+      </>
+    );
+  }
   return (
     <>
       <PageHero
@@ -19,6 +32,15 @@ export default function PrivacyPage() {
       />
       <section className="section">
         <div className="container-site prose-site max-w-3xl space-y-8 text-[1.05rem]">
+          <div>
+            <h2 className="mb-3 text-2xl font-bold">Customer accounts</h2>
+            <p>
+              If you create an account, we store your name, email address, profile photo (when you sign in with
+              Google) and the information you add in the customer portal, such as project requests, support
+              messages, files and reviews. Only you and the SmartInnovate staff working on your projects can see
+              this information. Passwords are stored only as secure one-way hashes.
+            </p>
+          </div>
           <div>
             <h2 className="mb-3 text-2xl font-bold">Information you send us</h2>
             <p>

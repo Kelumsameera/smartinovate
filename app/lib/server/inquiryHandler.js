@@ -5,6 +5,7 @@ import { serviceOptions } from "../services.js";
 import { solutions } from "../solutions.js";
 import { deliverInquiry, deliveryConfigured } from "./delivery.js";
 import { rateLimit, clientIp } from "./rateLimit.js";
+import { persistInquiry } from "./inquiryStore.js";
 
 const MAX_BODY_BYTES = 16 * 1024;
 const MIN_FILL_MS = 3000; // humans take longer than this to complete the form
@@ -37,7 +38,7 @@ function sameOrigin(request) {
  * 502 { ok: false, code: "DELIVERY_FAILED" }          configured channels all failed
  * 503 { ok: false, code: "DELIVERY_UNAVAILABLE" }     no channel configured
  */
-export async function handleInquiry(request, { deliver = deliverInquiry, configured = deliveryConfigured } = {}) {
+export async function handleInquiry(request, { deliver = deliverInquiry, configured = deliveryConfigured, persist = persistInquiry } = {}) {
   if (!sameOrigin(request)) return json({ ok: false, code: "FORBIDDEN", message: "Invalid request origin." }, 403);
 
   const type = request.headers.get("content-type") || "";
@@ -97,5 +98,7 @@ export async function handleInquiry(request, { deliver = deliverInquiry, configu
       502
     );
   }
+  // Also record the lead in the CRM (no-op without a database).
+  await persist(data, meta, delivered);
   return json({ ok: true, id: meta.id, delivered });
 }

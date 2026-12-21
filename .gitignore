@@ -43,3 +43,7 @@ next-env.d.ts
 
 # allow the documented example env file
 !.env.example
+
+# Uploaded files (local storage driver)
+/storage/
+.neon
