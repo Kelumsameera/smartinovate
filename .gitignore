@@ -47,3 +47,4 @@ next-env.d.ts
 # Uploaded files (local storage driver)
 /storage/
 .neon
+.next-verify/

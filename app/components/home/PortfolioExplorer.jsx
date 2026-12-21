@@ -14,8 +14,10 @@ const label = { completed: "Completed", prototype: "Prototype", development: "In
  * Featured project explorer. Each project brings its own colour theme and real screenshots,
  * shown in the device that matches the screenshot (phone, monitor, browser or laptop).
  *
- * On large, tall screens the explorer is scroll-driven: the panel stays pinned while the
- * page scrolls, and each scroll step brings in the next project. Elsewhere it is a plain tab list.
+ * The explorer is scroll-driven on every screen: it stays pinned while the page scrolls, and
+ * each scroll step brings in the next project; the page continues only after the last one.
+ * The pinned area is sized to the viewport, so short screens get a compact panel.
+ * With reduced motion it is a plain tab list.
  */
 const STEP_VH = 70; // scroll distance per project, in viewport heights
 export default function PortfolioExplorer({ projects }) {
@@ -30,14 +32,22 @@ export default function PortfolioExplorer({ projects }) {
   const current = useRef(0);
   const [scrolly, setScrolly] = useState(false);
 
-  // Enable scroll-driven mode only where the pinned panel fits on screen.
+  // Scroll-driven everywhere except very short landscape phones and reduced motion.
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px) and (min-height: 820px)");
-    const update = () => setScrolly(mq.matches);
+    const mq = window.matchMedia("(min-height: 520px)");
+    const update = () => setScrolly(mq.matches && !reduce);
     update();
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
-  }, []);
+  }, [reduce]);
+
+  // Keep the active tab visible in the horizontal (mobile) tab strip.
+  const strip = useRef(null);
+  useEffect(() => {
+    const el = strip.current?.children[active];
+    const box = strip.current;
+    if (el && box && box.scrollWidth > box.clientWidth) box.scrollTo({ left: el.offsetLeft - 16, behavior: "smooth" });
+  }, [active]);
 
   // Map scroll progress through the tall wrapper to the active project.
   useEffect(() => {
@@ -84,9 +94,12 @@ export default function PortfolioExplorer({ projects }) {
 
   return (
     <LazyMotion features={domAnimation} strict>
-      <div ref={outer} style={scrolly ? { height: `calc(${(projects.length - 1) * STEP_VH}vh + 100vh - 8rem)` } : undefined}>
-      <div className={`grid gap-6 lg:grid-cols-[19rem_1fr] lg:gap-8 ${scrolly ? "sticky top-28" : ""}`}>
-        <div role="tablist" aria-label="Featured projects" aria-orientation="vertical" onKeyDown={onKey} className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-2 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
+      <div ref={outer} style={scrolly ? { height: `calc(${projects.length * STEP_VH}svh + 100svh - 7rem)` } : undefined}>
+      <div
+        data-scrolly={scrolly || undefined}
+        className={`grid gap-4 lg:grid-cols-[19rem_1fr] lg:gap-8 ${scrolly ? "sticky top-24 h-[calc(100svh-7rem)] grid-rows-[auto_minmax(0,1fr)] lg:grid-rows-1" : ""}`}
+      >
+        <div ref={strip} role="tablist" aria-label="Featured projects" aria-orientation="vertical" onKeyDown={onKey} className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-2 lg:mx-0 lg:flex-col lg:overflow-y-auto lg:px-0 lg:pb-0">
           {projects.map((x, i) => {
             const on = i === active;
             return (
@@ -99,14 +112,14 @@ export default function PortfolioExplorer({ projects }) {
                 aria-controls={`${id}-panel`}
                 tabIndex={on ? 0 : -1}
                 onClick={() => select(i)}
-                className={`group relative w-64 shrink-0 snap-start rounded-[1.4rem] p-4 text-left whitespace-normal ring-1 backdrop-blur-xl transition-all duration-300 lg:w-auto ${
+                className={`group relative w-64 shrink-0 snap-start rounded-[1.4rem] p-4 text-left [@media(max-height:760px)]:p-3 whitespace-normal ring-1 backdrop-blur-xl transition-all duration-300 lg:w-auto ${
                   on ? "bg-white shadow-[0_12px_32px_-12px_rgb(0_0_0/0.18)] ring-black/5" : "bg-white/55 ring-black/5 hover:bg-white/90"
                 }`}
               >
                 <span aria-hidden="true" className="absolute inset-y-3 left-0 w-1 rounded-full transition-opacity" style={{ background: x.theme.accent, opacity: on ? 1 : 0 }} />
                 <span className={`status-badge status-${tone[x.status]}`}>{label[x.status]}</span>
                 <span className="mt-2 block text-[0.95rem] leading-snug font-bold text-ink">{x.title}</span>
-                <span className="mt-1 line-clamp-2 block text-xs text-ink-muted">{x.tagline}</span>
+                <span className="mt-1 line-clamp-2 block text-xs text-ink-muted [@media(max-height:760px)]:hidden">{x.tagline}</span>
               </button>
             );
           })}
@@ -116,25 +129,25 @@ export default function PortfolioExplorer({ projects }) {
           id={`${id}-panel`}
           role="tabpanel"
           aria-labelledby={`${id}-t${active}`}
-          className="on-dark relative isolate overflow-hidden rounded-[2rem] p-5 text-white shadow-[0_30px_60px_-30px_rgb(0_0_0/0.5)] sm:p-8 lg:p-10"
+          className="on-dark relative isolate min-h-0 overflow-hidden rounded-[2rem] p-5 text-white shadow-[0_30px_60px_-30px_rgb(0_0_0/0.5)] sm:p-8 lg:p-10"
           style={{ background: `linear-gradient(135deg, ${p.theme.from}, ${p.theme.to})` }}
         >
           <div aria-hidden="true" className="grid-pattern-dark absolute inset-0 -z-10 opacity-40 [mask-image:radial-gradient(ellipse_at_70%_30%,black,transparent_70%)]" />
           <AnimatePresence mode="wait" initial={false}>
-            <m.div key={p.slug} {...fade} className="grid items-center gap-8 xl:grid-cols-[0.8fr_1.2fr]">
+            <m.div key={p.slug} {...fade} className="grid h-full items-center [[data-scrolly]_&]:grid-rows-[auto_minmax(0,1fr)] gap-5 sm:gap-8 xl:grid-cols-[0.8fr_1.2fr] xl:grid-rows-1">
               <div>
                 <p className="text-xs font-semibold tracking-wider uppercase" style={{ color: p.theme.accent }}>{p.category}</p>
-                <h3 className="mt-2 text-2xl font-extrabold text-white sm:text-3xl">{p.title}</h3>
-                <p className="mt-3 text-white/80">{p.solution}</p>
-                <ul className="mt-5 grid gap-1.5 text-sm text-white/85">
+                <h3 className="mt-2 text-xl font-extrabold text-white sm:text-3xl">{p.title}</h3>
+                <p className="mt-3 line-clamp-3 text-sm text-white/80 sm:text-base [@media(min-height:900px)]:line-clamp-none">{p.solution}</p>
+                <ul className="mt-5 hidden gap-1.5 text-sm text-white/85 [@media(min-height:860px)]:sm:grid">
                   {p.features.slice(0, 4).map((f) => (
                     <li key={f} className="flex gap-2"><span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full" style={{ background: p.theme.accent }} />{f}</li>
                   ))}
                 </ul>
-                <ul className="mt-5 flex flex-wrap gap-1.5">
+                <ul className="mt-5 hidden flex-wrap gap-1.5 [@media(min-height:700px)]:sm:flex">
                   {p.tech.map((t) => <li key={t} className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-white ring-1 ring-white/15">{t}</li>)}
                 </ul>
-                <div className="mt-6 flex flex-wrap items-center gap-4 text-sm font-semibold">
+                <div className="mt-5 flex flex-wrap items-center gap-3 text-sm font-semibold">
                   <Link href={`/projects/${p.slug}`} className="btn btn-sm bg-white text-navy-950 hover:bg-white/90">
                     View case study <ArrowRight aria-hidden="true" className="size-4" />
                   </Link>
@@ -144,12 +157,22 @@ export default function PortfolioExplorer({ projects }) {
                     </TrackedLink>
                   )}
                 </div>
-                {p.screenshotNote && <p className="mt-4 text-xs text-white/60">{p.screenshotNote}</p>}
+                {p.screenshotNote && <p className="mt-4 hidden text-xs text-white/60 [@media(min-height:900px)]:block">{p.screenshotNote}</p>}
               </div>
 
-              <div>
+              {/* Size container: the device below scales to the height that is left in the panel. */}
+              <div className={`flex min-h-0 flex-col justify-center ${scrolly ? "h-full [container-type:size]" : ""}`}>
                 <AnimatePresence mode="wait" initial={false}>
-                  <m.div key={shot.src} {...fade} className={shot.device === "phone" ? "mx-auto w-[46%] max-w-[15rem]" : ""}>
+                  <m.div
+                    key={shot.src}
+                    {...fade}
+                    // Width follows the free height, so the device always fits inside the pinned panel.
+                    // --ar is the device's width/height (screenshot ratio, less a little for the frame).
+                    style={{ "--ar": shot.device === "phone" ? 0.47 : (shot.width / shot.height) * 0.82 }}
+                    className={`mx-auto ${shot.device === "phone"
+                      ? scrolly ? "w-[min(46%,15rem,calc((100cqh-3rem)*var(--ar)))]" : "w-[46%] max-w-[15rem]"
+                      : scrolly ? "w-[min(100%,calc((100cqh-3rem)*var(--ar)))]" : ""}`}
+                  >
                     <DeviceFor shot={shot} alt={`${p.title} screenshot ${view + 1} of ${p.shots.length}`} url={p.liveUrl} sizes="(min-width: 1280px) 560px, (min-width: 1024px) 60vw, 92vw" />
                   </m.div>
                 </AnimatePresence>
