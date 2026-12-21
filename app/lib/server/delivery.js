@@ -20,7 +20,7 @@ function escapeHtml(s = "") {
 function emailConfig() {
   const key = process.env.RESEND_API_KEY;
   const to = process.env.INQUIRY_EMAIL_TO;
-  const from = process.env.INQUIRY_EMAIL_FROM;
+  const from = process.env.INQUIRY_EMAIL_FROM || process.env.MAIL_FROM;
   return key && to && from ? { key, to: to.split(",").map((x) => x.trim()).filter(Boolean), from } : null;
 }
 
