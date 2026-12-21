@@ -14,15 +14,11 @@ import { brandedEmail, mailConfigured, sendMail } from "../mailer";
 import { ensureCustomerProfile } from "../users";
 import { emailSchema, fieldErrors, passwordSchema, safeNext } from "../../validation";
 import { notify } from "../notify";
+import { baseUrl } from "../baseUrl";
 
 async function ip() {
   const h = await headers();
   return h.get("x-forwarded-for")?.split(",")[0].trim() || h.get("x-real-ip") || "local";
-}
-async function baseUrl() {
-  if (process.env.AUTH_URL) return process.env.AUTH_URL.replace(/\/$/, "");
-  const h = await headers();
-  return `${h.get("x-forwarded-proto") || "http"}://${h.get("host")}`;
 }
 
 async function sendAuthLink(user, purpose) {

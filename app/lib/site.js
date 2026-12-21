@@ -12,7 +12,8 @@ function normalizeUrl(url) {
 }
 
 export const SITE_URL = normalizeUrl(
-  process.env.NEXT_PUBLIC_SITE_URL || "https://smartinovate.com"
+  process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://smartinovate.vercel.app")
 );
 
 export const site = {

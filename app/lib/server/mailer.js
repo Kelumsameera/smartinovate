@@ -32,7 +32,11 @@ export async function sendMail({ to, subject, html, text }) {
       body: JSON.stringify({ from: process.env.MAIL_FROM || process.env.INQUIRY_EMAIL_FROM, to: [to], subject, html, text }),
       signal: AbortSignal.timeout(10000),
     });
-    return res.ok ? { status: "sent" } : { status: "failed", error: `HTTP ${res.status}` };
+    if (res.ok) return { status: "sent", id: (await res.json().catch(() => ({}))).id };
+    // Resend's error text (e.g. unverified domain, test-sender recipient limit) — never contains the key.
+    const msg = (await res.json().catch(() => ({}))).message || "";
+    console.error(`[mail] Resend ${res.status}: ${msg}`);
+    return { status: "failed", error: `HTTP ${res.status}${msg ? `: ${msg.slice(0, 160)}` : ""}` };
   } catch (e) {
     return { status: "failed", error: e.name === "TimeoutError" ? "timeout" : "network" };
   }
