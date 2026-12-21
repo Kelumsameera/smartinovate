@@ -1,54 +1,62 @@
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
-import GTM from "./components/GTM";
+import FloatingWhatsApp from "./components/FloatingWhatsApp";
+import ConsentBanner from "./components/ConsentBanner";
+import Analytics, { GTMNoScript } from "./components/Analytics";
+import { site, SITE_URL } from "./lib/site";
+import { JsonLd, organizationSchema, websiteSchema } from "./lib/seo";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-jakarta",
+  weight: ["600", "700", "800"],
+  display: "swap",
+});
 
 export const metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "SmartInnovate – Smart Solutions",
-    template: "%s | SmartInnovate",
+    default: `${site.name} | Software, Web, IoT & Automation Company in Sri Lanka`,
+    template: `%s | ${site.name}`,
   },
-  description:
-    "SmartInnovate provides web development, custom software, mobile apps, cloud solutions, IoT and industrial automation services in Sri Lanka.",
-
-  keywords: [
-    // Brand
-    "SmartInnovate",
-    "Smart Innovate Sri Lanka",
-
-    // Core services
-    "web development Sri Lanka",
-    "custom software development Sri Lanka",
-    "mobile app development Sri Lanka",
-    "cloud solutions Sri Lanka",
-    "IT consulting Sri Lanka",
-
-    // Advanced services
-    "IoT solutions Sri Lanka",
-    "industrial automation Sri Lanka",
-    "home automation Sri Lanka",
-
-    // Business intent
-    "software company Sri Lanka",
-    "technology solutions Sri Lanka",
-    "business automation Sri Lanka",
-  ],
-
-  metadataBase: new URL("https://smartinnovate.com"),
-  robots: {
-    index: true,
-    follow: true,
+  description: site.description,
+  applicationName: site.name,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: site.name,
+    locale: site.locale,
+    url: SITE_URL,
   },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true },
+  formatDetection: { telephone: false },
+};
+
+export const viewport = {
+  themeColor: "#071D49",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${inter.variable} ${jakarta.variable}`}>
+      <head>
+        <Analytics />
+      </head>
       <body>
+        <GTMNoScript />
+        <JsonLd data={organizationSchema()} />
+        <JsonLd data={websiteSchema()} />
         <Navbar />
-        <GTM />
-        {children}
+        <main id="main" tabIndex={-1} className="outline-none">
+          {children}
+        </main>
         <Footer />
+        <FloatingWhatsApp />
+        <ConsentBanner />
       </body>
     </html>
   );

@@ -1,14 +1,10 @@
-import { NextResponse } from "next/server";
+// Kept for backwards compatibility: uses the same validated pipeline as /api/inquiry,
+// which only reports success after a delivery channel has accepted the message.
+import { handleInquiry } from "@/app/lib/server/inquiryHandler";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function POST(request) {
-  const { name, email, message } = await request.json();
-
-  if (!name || !email || !message) {
-    return NextResponse.json({ error: "Missing fields" }, { status: 400 });
-  }
-
-  console.log("📩 New contact form submission:", { name, email, message });
-
-  // Here you can integrate email delivery (SendGrid, Resend, Nodemailer)
-  return NextResponse.json({ success: true });
+  return handleInquiry(request);
 }

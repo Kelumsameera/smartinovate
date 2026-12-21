@@ -1,76 +1,50 @@
-import Image from "next/image";
+import { PageHero } from "@/app/components/ui/Section";
+import { ProjectCard, CTABand } from "@/app/components/blocks";
+import TrackedLink from "@/app/components/TrackedLink";
+import ProjectGrid from "./ProjectGrid";
+import { publishedProjects, projectCategories } from "@/app/lib/projects";
+import { pageMetadata, JsonLd, breadcrumbSchema } from "@/app/lib/seo";
 
-export const metadata = {
-  title: "Projects | SmartInnovate",
+export const metadata = pageMetadata({
+  title: "Projects & Case Studies",
   description:
-    "Explore SmartInnovate’s eCommerce, business websites, and booking platforms developed for Sri Lankan companies.",
-};
+    "Case studies of websites, e-commerce platforms and business systems designed and developed by SmartInnovate for clients in Sri Lanka.",
+  path: "/projects",
+});
 
-const projects = [
-  {
-    title: "eCommerce Website Platform",
-    img: "/projects/ecommerce.png",
-    desc: "Custom eCommerce platform with online payments, order tracking, and SEO optimization for online businesses.",
-    url: "https://i-computers-frontend-chi.vercel.app/",
-  },
-  {
-    title: "CCTV Camera Service Website (camx.lk)",
-    img: "/projects/cctv.png",
-    desc: "Professional business website for a CCTV and security service company with service listings and inquiry system.",
-    url: "https://camx.lk/",
-  },
-  {
-    title: "Sri Lanka Tour & Driver Booking Website",
-    img: "/projects/tour.png",
-    desc: "Online booking platform for tours and private drivers in Sri Lanka with itinerary management and contact system.",
-    url: "https://best-sri-lanka-tours-guide.vercel.app/",
-  },
-];
+const crumbs = [{ name: "Home", href: "/" }, { name: "Projects", href: "/projects" }];
 
 export default function ProjectsPage() {
+  const items = publishedProjects.map((p, i) => ({
+    slug: p.slug,
+    category: p.category,
+    node: <ProjectCard project={p} priority={i < 3} />,
+  }));
   return (
-    <section className="max-w-6xl mt-10 mx-auto px-4 py-20">
-      <h1 className="text-4xl font-bold text-center mb-8">
-        Our Recent Projects
-      </h1>
+    <>
+      <JsonLd data={breadcrumbSchema(crumbs)} />
+      <PageHero
+        breadcrumbs={crumbs}
+        eyebrow="Portfolio"
+        title="Projects we’ve designed and built"
+        intro="Real platforms in use by our clients. Each case study explains the problem, what we built and the technology behind it."
+      >
+        <TrackedLink href="/get-started" event="quote_start" params={{ location: "projects_hero" }} className="btn btn-primary">
+          Start your project
+        </TrackedLink>
+      </PageHero>
 
-      <p className="text-lg text-gray-700 text-center mb-16 max-w-3xl mx-auto">
-        We create modern, high-performing websites and platforms for Sri Lankan
-        businesses from powerful eCommerce solutions to professional service
-        websites and smart booking systems for tours and transport providers.
-      </p>
+      <section className="section bg-surface">
+        <div className="container-site">
+          <ProjectGrid categories={projectCategories} items={items} />
+          <p className="mt-12 max-w-2xl text-sm text-ink-muted">
+            Some of our enterprise and industrial work runs on private networks and is covered by client
+            confidentiality. Ask us for a private walkthrough of relevant systems.
+          </p>
+        </div>
+      </section>
 
-      <div className="grid md:grid-cols-3 gap-8">
-        {projects.map((p) => (
-          <a
-            key={p.title}
-            href={p.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-white rounded-xl shadow-md hover:shadow-xl transition overflow-hidden group block"
-          >
-            <Image
-              src={p.img}
-              alt={`${p.title} by SmartInnovate`}
-              width={600}
-              height={400}
-              className="w-full h-48 object-cover group-hover:scale-105 transition"
-            />
-
-            <div className="p-5">
-              <h3 className="text-xl font-semibold text-gray-800 mb-2 group-hover:text-blue-600">
-                {p.title}
-              </h3>
-
-              <p className="text-gray-600 text-sm">{p.desc}</p>
-
-              <span className="inline-block mt-3 text-blue-600 text-sm font-medium">
-                Visit Website →
-              </span>
-            </div>
-          </a>
-        ))}
-      </div>
-    </section>
+      <CTABand location="projects_cta" title="Want results like these?" />
+    </>
   );
 }

@@ -1,105 +1,79 @@
-"use client";
+import { CheckCircle2, Clock, ShieldCheck } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
+import { PageHero } from "@/app/components/ui/Section";
+import InquiryForm from "@/app/components/InquiryForm";
+import TrackedLink from "@/app/components/TrackedLink";
+import { site, whatsappLink } from "@/app/lib/site";
+import { pageMetadata, JsonLd, breadcrumbSchema } from "@/app/lib/seo";
 
-import { useState } from "react";
+export const metadata = pageMetadata({
+  title: "Request a Quote",
+  description:
+    "Tell SmartInnovate about your software, website, mobile app, ERP, IoT or automation project and receive a tailored proposal.",
+  path: "/get-started",
+});
 
-export default function GetStarted() {
-  const [loading, setLoading] = useState(false);
+const crumbs = [{ name: "Home", href: "/" }, { name: "Request a Quote", href: "/get-started" }];
 
-  async function handleSubmit(e) {
-    e.preventDefault();
-    setLoading(true);
+const next = [
+  "We review your requirements and may ask a few clarifying questions.",
+  "We arrange a short call or meeting to understand your goals.",
+  "You receive a proposal with scope, timeline and cost.",
+];
 
-    const formData = {
-      name: e.target.name.value,
-      email: e.target.email.value,
-      company: e.target.company.value,
-      service: e.target.service.value,
-      message: e.target.message.value,
-    };
-
-    const res = await fetch("/api/whatsapp", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(formData),
-    });
-
-    const data = await res.json();
-
-    if (data.success) {
-      alert("✅ Message sent!");
-      e.target.reset();
-    } else {
-      alert("❌ Failed to send");
-    }
-
-    setLoading(false);
-  }
-
+export default async function GetStartedPage({ searchParams }) {
+  const sp = await searchParams;
+  const service = typeof sp?.service === "string" ? sp.service.slice(0, 80) : "";
   return (
-    <main className="min-h-screen bg-linear-to-br from-blue-50 to-white py-20 px-4">
-      <div className="max-w-3xl mx-auto bg-white shadow-xl rounded-2xl p-10">
+    <>
+      <JsonLd data={breadcrumbSchema(crumbs)} />
+      <PageHero
+        breadcrumbs={crumbs}
+        eyebrow="Request a quote"
+        title="Tell us about your project"
+        intro="Share a few details and our engineers will get back to you with questions, ideas and a clear proposal."
+      />
 
-        <h1 className="text-4xl font-bold text-center mb-4">
-          Start Your Project 🚀
-        </h1>
+      <section className="section bg-surface">
+        <div className="container-site grid gap-10 lg:grid-cols-[1.6fr_1fr]">
+          <div className="card p-6 sm:p-10">
+            <h2 className="text-2xl font-bold">Project inquiry</h2>
+            <p className="mt-2 mb-8 text-ink-muted">The more context you share, the more useful our first reply will be.</p>
+            <InquiryForm defaultService={service} formId="get_started" />
+          </div>
 
-        <p className="text-center text-gray-600 mb-10">
-          Submit details and we’ll contact you instantly.
-        </p>
-
-        <form onSubmit={handleSubmit} className="space-y-6">
-
-          <input
-            name="name"
-            required
-            placeholder="Your Name"
-            className="w-full border p-4 rounded-lg"
-          />
-
-          <input
-            name="email"
-            type="email"
-            required
-            placeholder="Email Address"
-            className="w-full border p-4 rounded-lg"
-          />
-
-          <input
-            name="company"
-            placeholder="Company Name"
-            className="w-full border p-4 rounded-lg"
-          />
-
-          <select
-            name="service"
-            className="w-full border p-4 rounded-lg"
-          >
-            <option>Website Development</option>
-            <option>eCommerce Store</option>
-            <option>Mobile App</option>
-            <option>Custom Software</option>
-            <option>Cloud / DevOps</option>
-          </select>
-
-          <textarea
-            name="message"
-            rows="5"
-            placeholder="Tell us about your project..."
-            className="w-full border p-4 rounded-lg"
-          />
-
-          <button
-            type="submit"
-            className="w-full bg-green-500 text-white py-4 rounded-lg font-semibold"
-          >
-            {loading ? "Sending..." : "Send Inquiry"}
-          </button>
-
-        </form>
-
-      </div>
-    </main>
+          <aside className="space-y-6">
+            <div className="card p-6">
+              <h2 className="text-lg font-bold">What happens next</h2>
+              <ol className="mt-5 space-y-4">
+                {next.map((n, i) => (
+                  <li key={n} className="flex gap-3 text-sm text-ink-soft">
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-navy-900 text-xs font-bold text-white">{i + 1}</span>
+                    {n}
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="card space-y-4 p-6 text-sm text-ink-soft">
+              <p className="flex gap-3"><ShieldCheck aria-hidden="true" className="size-5 shrink-0 text-brand-blue" /> Your details are used only to respond to this inquiry.</p>
+              <p className="flex gap-3"><CheckCircle2 aria-hidden="true" className="size-5 shrink-0 text-brand-emerald" /> No obligation — ask questions before you commit.</p>
+              <p className="flex gap-3"><Clock aria-hidden="true" className="size-5 shrink-0 text-brand-blue" /> Prefer to talk now? Call {site.phone.display}.</p>
+            </div>
+            <div className="rounded-2xl bg-navy-900 p-6 text-white">
+              <h2 className="text-lg font-bold text-white">Prefer WhatsApp?</h2>
+              <p className="mt-2 text-sm text-slate-300">Send us a message and we’ll continue the conversation there.</p>
+              <TrackedLink
+                href={whatsappLink("Hello SmartInnovate, I'd like a quote for a project.")}
+                event="whatsapp_click"
+                params={{ location: "get_started_aside" }}
+                className="btn btn-whatsapp mt-5 w-full"
+              >
+                <FaWhatsapp aria-hidden="true" className="size-5" /> Chat on WhatsApp
+              </TrackedLink>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </>
   );
 }

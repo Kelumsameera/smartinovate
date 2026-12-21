@@ -1,0 +1,114 @@
+{
+  "camx-security": {
+    "cctv": {
+      "width": 1037,
+      "height": 883,
+      "widths": [
+        1037,
+        800
+      ]
+    }
+  },
+  "ecommerce-platform": {
+    "ecommerce": {
+      "width": 623,
+      "height": 635,
+      "widths": [
+        623
+      ]
+    }
+  },
+  "gate-pass-management-system": {
+    "dashboard": {
+      "width": 1440,
+      "height": 900,
+      "widths": [
+        1440,
+        800
+      ]
+    },
+    "digital-pass": {
+      "width": 1440,
+      "height": 900,
+      "widths": [
+        1440,
+        800
+      ]
+    },
+    "mobile-dashboard": {
+      "width": 390,
+      "height": 844,
+      "widths": [
+        390
+      ]
+    },
+    "pass-types": {
+      "width": 1440,
+      "height": 900,
+      "widths": [
+        1440,
+        800
+      ]
+    }
+  },
+  "learning-management-system": {
+    "course-catalogue": {
+      "width": 1280,
+      "height": 800,
+      "widths": [
+        1280,
+        800
+      ]
+    },
+    "homepage": {
+      "width": 1280,
+      "height": 800,
+      "widths": [
+        1280,
+        800
+      ]
+    },
+    "mobile-home": {
+      "width": 390,
+      "height": 844,
+      "widths": [
+        390
+      ]
+    }
+  },
+  "network-vision-enterprise": {
+    "digital-twin": {
+      "width": 2400,
+      "height": 1080,
+      "widths": [
+        1600,
+        800
+      ]
+    },
+    "floor-plan": {
+      "width": 2400,
+      "height": 1500,
+      "widths": [
+        1600,
+        800
+      ]
+    },
+    "operations": {
+      "width": 2400,
+      "height": 1500,
+      "widths": [
+        1600,
+        800
+      ]
+    }
+  },
+  "sri-lanka-tours-driver": {
+    "tour": {
+      "width": 619,
+      "height": 471,
+      "widths": [
+        619
+      ]
+    }
+  }
+}
