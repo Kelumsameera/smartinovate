@@ -76,6 +76,31 @@
       ]
     }
   },
+  "mould-tracker": {
+    "racks-desktop": {
+      "width": 1440,
+      "height": 850,
+      "widths": [
+        1440,
+        800
+      ]
+    },
+    "search-desktop": {
+      "width": 1440,
+      "height": 850,
+      "widths": [
+        1440,
+        800
+      ]
+    },
+    "search-mobile": {
+      "width": 390,
+      "height": 844,
+      "widths": [
+        390
+      ]
+    }
+  },
   "network-vision-enterprise": {
     "digital-twin": {
       "width": 2400,
@@ -103,11 +128,27 @@
     }
   },
   "sri-lanka-tours-driver": {
+    "home-desktop": {
+      "width": 1440,
+      "height": 900,
+      "widths": [
+        1440,
+        800
+      ]
+    },
     "tour": {
       "width": 619,
       "height": 471,
       "widths": [
         619
+      ]
+    },
+    "tours-desktop": {
+      "width": 1440,
+      "height": 900,
+      "widths": [
+        1440,
+        800
       ]
     }
   }

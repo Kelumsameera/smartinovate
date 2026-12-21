@@ -44,6 +44,7 @@ const benefits = [
 const featuredOrder = [
   "network-vision-enterprise",
   "gate-pass-management-system",
+  "mould-tracker",
   "learning-management-system",
   "camx-security",
   "ecommerce-platform",

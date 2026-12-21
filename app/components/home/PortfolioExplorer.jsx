@@ -46,7 +46,10 @@ export default function PortfolioExplorer({ projects }) {
   useEffect(() => {
     const el = strip.current?.children[active];
     const box = strip.current;
-    if (el && box && box.scrollWidth > box.clientWidth) box.scrollTo({ left: el.offsetLeft - 16, behavior: "smooth" });
+    if (!el || !box) return;
+    // Horizontal strip on phones, vertical list on larger screens: either may need to scroll.
+    if (box.scrollWidth > box.clientWidth) box.scrollTo({ left: el.offsetLeft - 16, behavior: "smooth" });
+    if (box.scrollHeight > box.clientHeight) box.scrollTo({ top: el.offsetTop - box.offsetTop - (box.clientHeight - el.offsetHeight) / 2, behavior: "smooth" });
   }, [active]);
 
   // Map scroll progress through the tall wrapper to the active project.

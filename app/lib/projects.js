@@ -104,24 +104,25 @@ export const projects = [
     title: "Sri Lanka Tours & Driver Booking",
     client: "Sri Lanka tour operator",
     category: "Websites",
-    tagline: "Tour and private-driver booking website for travellers",
-    // The previous demo deployment returned 404 on 2026-12-21.
-    // Add the new URL here once it is live again.
-    liveUrl: null,
+    tagline: "Private tours, day trips and airport transfers with a chauffeur-guide",
+    // Live site checked on 2026-12-21 (Next.js assets, Hostinger CDN). Screenshots taken from the live site.
+    liveUrl: "https://srilankatoursdriver.com/",
     problem:
       "A tour operator needed a way for international travellers to discover Sri Lankan destinations and book tours or a private driver without long email exchanges.",
     solution:
-      "We developed a mobile-friendly booking website featuring destination highlights, tailor-made tour requests and one-tap call and WhatsApp contact.",
+      "A multilingual travel website with tour packages, destinations, excursions and seasonal offers, where travellers book online or request a tailor-made trip and reach the driver on WhatsApp.",
     features: [
-      "Destination highlights with image slider",
-      "Book Now and tailor-made tour requests",
-      "Itinerary information",
+      "Tour packages filtered by type and length, with day-by-day routes",
+      "Destinations, excursions, seasonal offers, gallery and blog",
+      "Online booking and free tailor-made trip requests",
+      "Customer sign-in",
+      "Language selector, light and dark themes, currency converter",
       "One-tap call and WhatsApp contact",
     ],
-    tech: ["React", "Vercel"],
+    tech: ["Next.js", "React", "Hostinger"],
     status: "completed",
-    theme: { from: "#064e3b", to: "#0d9488", accent: "#5eead4" },
-    shots: [shot("sri-lanka-tours-driver", "tour")],
+    theme: { from: "#3b1d0f", to: "#7c2d12", accent: "#fbbf24" },
+    shots: [shot("sri-lanka-tours-driver", "home-desktop"), shot("sri-lanka-tours-driver", "tours-desktop")],
   },
 
   {
@@ -216,11 +217,42 @@ export const projects = [
     tech: ["Next.js", "React", "Node.js", "Express", "PostgreSQL"],
   },
 
+  {
+    slug: "mould-tracker",
+    published: true,
+    title: "Mould Tracker",
+    client: "Injection moulding and extrusion plant",
+    category: "Industrial & IoT",
+    tagline: "Location, condition and history of every mould and extrusion die",
+    status: "development",
+    theme: { from: "#0f2a33", to: "#1d6f77", accent: "#fbbf24" },
+    // Screenshots come from the project repository (docs/screenshots) and use fictional data.
+    shots: [
+      shot("mould-tracker", "search-desktop"),
+      shot("mould-tracker", "racks-desktop"),
+      shot("mould-tracker", "search-mobile", "phone"),
+    ],
+    screenshotNote: "Screenshots show fictional data.",
+    liveUrl: null,
+    problem:
+      "Moulds and extrusion dies move between machines, the production floor, the mould room, the tool room and the workshop, so finding one and knowing its condition depended on asking around.",
+    solution:
+      "A web app that records where each mould and die is, its status and every move and repair, with a rack map of the mould room and a read-only view anyone on the plant network can open.",
+    features: [
+      "Live location of every mould and die, with moves through an isolation area",
+      "Status, blocked cavities, shots to service, work logs with photos and problem reports",
+      "Mould room racks by zone, row and pallet position, with free-capacity checks",
+      "Seven roles, editable permissions, time-limited grants and a full audit log",
+      "English and Sinhala interface",
+      "Installable app (PWA, Windows and Android) with LAN HTTPS and passkeys",
+    ],
+    tech: ["Next.js", "React", "Node.js", "Express", "MongoDB"],
+  },
+
   /* ----- Awaiting owner confirmation and screenshots (not published) ----- */
   { slug: "engineering-warehouse-management", published: false, title: "Engineering Warehouse Management System", category: "Business Systems" },
   { slug: "cmms-platform", published: false, title: "CMMS Platform", category: "Industrial & IoT" },
   { slug: "industrial-iot-monitoring", published: false, title: "Industrial IoT Monitoring System", category: "Industrial & IoT" },
-  { slug: "mould-tracker", published: false, title: "Tool and Mould Tracker", category: "Industrial & IoT" },
   { slug: "pkv-ai-studio", published: false, title: "PKV AI Studio", category: "Business Systems" },
 ];
 
