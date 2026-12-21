@@ -1,0 +1,14 @@
+{
+  "learning-management-system": {
+    "mobile-home": {
+      "width": 391,
+      "height": 800
+    }
+  },
+  "gate-pass-management-system": {
+    "mobile-dashboard": {
+      "width": 391,
+      "height": 800
+    }
+  }
+}

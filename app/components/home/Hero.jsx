@@ -22,7 +22,8 @@ const industrial = [
   { icon: Factory, label: "Production" },
 ];
 
-export default function Hero() {
+/** `content` (optional) comes from Admin > Website and overrides the default copy. */
+export default function Hero({ content }) {
   return (
     <section className="on-dark relative isolate overflow-hidden bg-navy-950 pt-32 pb-16 text-white sm:pt-36 lg:pt-44 lg:pb-28">
       {/* Static backdrop: always present, and the only backdrop without WebGL */}
@@ -34,13 +35,13 @@ export default function Hero() {
 
       <div className="container-site grid items-center gap-14 lg:grid-cols-[0.95fr_1.05fr] lg:gap-8">
         <div className="relative z-10 hero-enter">
-          <p className="eyebrow">Intelligent Innovation Solutions</p>
+          <p className="eyebrow">{content?.eyebrow || "Intelligent Innovation Solutions"}</p>
           <h1 className="mt-4 text-[2.35rem] leading-[1.08] font-extrabold text-white sm:text-5xl lg:text-[3.5rem]">
-            Building <span className="text-gradient">Intelligent Digital Solutions</span> for Modern Businesses
+            {content?.title ? content.title : <>Building <span className="text-gradient">Intelligent Digital Solutions</span> for Modern Businesses</>}
           </h1>
           <p className="on-dark-muted mt-6 max-w-xl text-lg leading-relaxed sm:text-xl">
-            We design and develop powerful software, websites, mobile applications, IoT systems, and industrial
-            automation solutions tailored to your business.
+            {content?.subtitle ||
+              "We design and develop powerful software, websites, mobile applications, IoT systems, and industrial automation solutions tailored to your business."}
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <TrackedLink href="/get-started" event="quote_start" params={{ location: "hero" }} className="btn btn-primary">

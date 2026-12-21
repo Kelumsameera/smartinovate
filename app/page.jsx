@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Hero from "./components/home/Hero";
+import ReviewsSection from "./components/reviews/ReviewsSection";
+import { siteSetting } from "./lib/server/content";
 import { ProcessSteps, Testimonials, CTABand } from "./components/blocks";
 import ServiceGrid from "./components/home/ServiceGrid";
 import PortfolioExplorer from "./components/home/PortfolioExplorer";
@@ -50,10 +52,13 @@ const featuredOrder = [
 const featured = featuredOrder.map((slug) => publishedProjects.find((p) => p.slug === slug)).filter(Boolean);
 const techProjects = publishedProjects.map(({ slug, title, tech }) => ({ slug, title, tech }));
 
-export default function HomePage() {
+export const revalidate = 300;
+
+export default async function HomePage() {
+  const hero = await siteSetting("home.hero", null);
   return (
     <>
-      <Hero />
+      <Hero content={hero} />
 
       <ServiceGrid />
       <SectionCurve from="#0d1117" to="var(--color-surface)" />
@@ -138,6 +143,7 @@ export default function HomePage() {
         </div>
       </section>
       <Testimonials />
+      <ReviewsSection />
       <CTABand location="home_final_cta" />
     </>
   );

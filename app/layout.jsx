@@ -4,6 +4,9 @@ import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import FloatingWhatsApp from "./components/FloatingWhatsApp";
 import ConsentBanner from "./components/ConsentBanner";
+import ChromeGate from "./components/ChromeGate";
+import LoginSignal from "./components/LoginSignal";
+import ChatWidget from "./components/assistant/ChatWidget";
 import Analytics, { GTMNoScript } from "./components/Analytics";
 import { site, SITE_URL } from "./lib/site";
 import { JsonLd, organizationSchema, websiteSchema } from "./lib/seo";
@@ -50,13 +53,17 @@ export default function RootLayout({ children }) {
         <GTMNoScript />
         <JsonLd data={organizationSchema()} />
         <JsonLd data={websiteSchema()} />
-        <Navbar />
+        <ChromeGate><Navbar /></ChromeGate>
         <main id="main" tabIndex={-1} className="outline-none">
           {children}
         </main>
-        <Footer />
-        <FloatingWhatsApp />
+        <ChromeGate>
+          <Footer />
+          <FloatingWhatsApp />
+          <ChatWidget />
+        </ChromeGate>
         <ConsentBanner />
+        <LoginSignal />
       </body>
     </html>
   );

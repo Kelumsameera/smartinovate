@@ -10,6 +10,7 @@ import { services, serviceHref } from "@/app/lib/services";
 import { site, whatsappLink } from "@/app/lib/site";
 import { Icon } from "@/app/components/ui/Icon";
 import { track } from "@/app/lib/analytics";
+import AccountMenu from "@/app/components/AccountMenu";
 
 const links = [
   { href: "/", label: "Home" },
@@ -228,6 +229,7 @@ export default function Navbar() {
             >
               Request a Quote
             </Link>
+            <div className="hidden lg:block"><AccountMenu /></div>
             <button
               ref={drawerButtonRef}
               type="button"
@@ -324,6 +326,7 @@ export default function Navbar() {
           </nav>
 
           <div className="space-y-2 border-t border-line p-5">
+            <MobileAccount />
             <Link href="/get-started" onClick={() => track("quote_start", { location: "mobile_menu" })} className="btn btn-primary w-full">
               Request a Quote
             </Link>
@@ -341,4 +344,8 @@ export default function Navbar() {
       </div>
     </>
   );
+}
+
+function MobileAccount() {
+  return <div className="flex justify-center"><AccountMenu compact /></div>;
 }

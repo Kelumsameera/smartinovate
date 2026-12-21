@@ -45,8 +45,8 @@ export const site = {
     countryCode: "LK",
     full: "150/1 Deniya Road, Kuruppumulla, Panadura, Sri Lanka",
     mapsEmbed:
-      "https://www.google.com/maps?q=150/1+Deniya+Road+Panadura&output=embed",
-    mapsLink: "https://www.google.com/maps/search/?api=1&query=150%2F1+Deniya+Road+Panadura+Sri+Lanka",
+      "https://www.google.com/maps?q=6.7937607,79.9095952&z=17&output=embed",
+    mapsLink: "https://www.google.com/maps/search/?api=1&query=SmartInnovate+150%2F1+Deniya+Road+Panadura&query_place_id=ChIJWUMFFABH4joR7yHb1p-V8pc",
   },
 
   /** Only accounts that are confirmed to belong to SmartInnovate. */
