@@ -2,6 +2,7 @@ import "server-only";
 import { after } from "next/server";
 import { db } from "./db";
 import { brandedEmail, mailConfigured, sendMail } from "./mailer";
+import { appOrigin } from "./origin";
 
 // Which staff permission receives which event.
 const STAFF_EVENT_PERMISSION = {
@@ -75,7 +76,7 @@ export async function processOutbox(limit = 50) {
     include: { notification: { include: { user: { include: { employee: true, customer: true } } } } },
     take: limit, orderBy: { nextAttemptAt: "asc" },
   });
-  const base = (process.env.AUTH_URL || "").replace(/\/$/, "");
+  const base = appOrigin();
   let sent = 0;
   for (const d of due) {
     const n = d.notification;

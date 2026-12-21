@@ -14,29 +14,23 @@ import { brandedEmail, mailConfigured, sendMail } from "../mailer";
 import { ensureCustomerProfile } from "../users";
 import { emailSchema, fieldErrors, passwordSchema, safeNext } from "../../validation";
 import { notify } from "../notify";
+import { appOrigin } from "../origin";
 
 async function ip() {
   const h = await headers();
   return h.get("x-forwarded-for")?.split(",")[0].trim() || h.get("x-real-ip") || "local";
 }
-async function baseUrl() {
-  if (process.env.AUTH_URL) return process.env.AUTH_URL.replace(/\/$/, "");
-  const h = await headers();
-  return `${h.get("x-forwarded-proto") || "http"}://${h.get("host")}`;
-}
-
 async function sendAuthLink(user, purpose) {
+  const origin = appOrigin();
+  if (!origin) { console.warn("[mail] auth link missing configured origin"); return "unconfigured"; }
   const token = await issueToken(user.id, purpose, purpose === "VERIFY_EMAIL" ? 24 * 60 : 30);
   const path = purpose === "VERIFY_EMAIL" ? "/verify-email" : "/reset-password";
-  const url = `${await baseUrl()}${path}?token=${token}`;
+  const url = `${origin}${path}?token=${token}`;
   const copy = purpose === "VERIFY_EMAIL"
     ? { subject: "Verify your SmartInnovate account", heading: "Confirm your email", p: ["Confirm your email address to activate your SmartInnovate account. The link is valid for 24 hours."], label: "Verify email" }
     : { subject: "Reset your SmartInnovate password", heading: "Reset your password", p: ["We received a request to reset your password. The link is valid for 30 minutes. If you did not ask for this, you can ignore this email."], label: "Choose a new password" };
   const res = await sendMail({ to: user.email, subject: copy.subject, html: brandedEmail({ heading: copy.heading, paragraphs: copy.p, action: { url, label: copy.label } }), text: `${copy.p[0]}\n\n${url}` });
-  if (res.status !== "sent" && process.env.NODE_ENV !== "production") {
-    // Development only: email is not configured, so print the link to the server console.
-    console.info(`[dev] ${purpose} link for ${user.email}: ${url}`);
-  }
+  if (res.status !== "sent") console.warn("[mail] auth delivery", { purpose, status: res.status, error: res.error });
   return res.status;
 }
 
@@ -65,7 +59,7 @@ export async function registerAction(_prev, form) {
   return {
     ok: true,
     message: mailConfigured()
-      ? "Check your inbox for a link to verify your email address."
+      ? "If your account needs verification, check your inbox. If no email arrives, request a new link or contact SmartInnovate."
       : "Account created. Email delivery is not configured yet, so the verification link could not be emailed. Please contact SmartInnovate to activate your account.",
   };
 }
@@ -105,7 +99,7 @@ export async function resendVerificationAction(_prev, form) {
   if (!rateLimit(`verify:${parsed.data}`, { limit: 3, windowMs: 3600000 }).ok) return { ok: false, message: "Too many requests. Try again later." };
   const user = await db.user.findUnique({ where: { email: parsed.data } });
   if (user && !user.emailVerified) await sendAuthLink(user, "VERIFY_EMAIL");
-  return { ok: true, message: mailConfigured() ? "If that account needs verification, a new link is on its way." : "Email delivery is not configured yet. Please contact SmartInnovate." };
+  return { ok: true, message: mailConfigured() ? "If that account needs verification, a link will be attempted. If it does not arrive, contact SmartInnovate." : "Email delivery is not configured yet. Please contact SmartInnovate." };
 }
 
 export async function verifyEmailAction(_prev, form) {
@@ -125,7 +119,7 @@ export async function forgotPasswordAction(_prev, form) {
     await sendAuthLink(user, "RESET_PASSWORD");
     await audit(user.id, "auth.reset_requested", "User", user.id);
   }
-  return { ok: true, message: mailConfigured() ? "If an account exists for that email, a reset link is on its way." : "Email delivery is not configured yet, so reset links cannot be sent. Please contact SmartInnovate." };
+  return { ok: true, message: mailConfigured() ? "If an account exists for that email, a reset link will be attempted. If it does not arrive, contact SmartInnovate." : "Email delivery is not configured yet, so reset links cannot be sent. Please contact SmartInnovate." };
 }
 
 export async function resetPasswordAction(_prev, form) {
